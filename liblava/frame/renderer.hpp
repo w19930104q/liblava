@@ -109,6 +109,9 @@ private:
     /// Number of queued frames
     ui32 m_queued_frames = 2;
 
+    /// Number of swapchain backbuffers (tracks m_fences_in_use sizing)
+    ui32 m_backbuffer_count = 0;
+
     /// Current sync frame
     ui32 m_current_sync = 0;
 

@@ -46,6 +46,8 @@ void swapchain::destroy() {
 bool swapchain::resize(uv2 new_size) {
     m_device->wait_for_idle();
 
+    auto const old_backbuffer_count = m_backbuffers.size();
+
     if (!m_backbuffers.empty()) {
         for (auto& callback : m_callbacks)
             callback->on_destroyed();
@@ -61,6 +63,9 @@ bool swapchain::resize(uv2 new_size) {
     LAVA_ASSERT(result);
     if (!result)
         return false;
+
+    if (m_backbuffers.size() != old_backbuffer_count)
+        m_reload_request_active = true;
 
     for (auto& callback : reverse(m_callbacks)) {
         result = callback->on_created();

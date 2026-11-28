@@ -26,10 +26,11 @@ bool renderer::create(swapchain* t) {
     m_target = t;
     m_device = m_target->get_device();
 
-    m_queued_frames = m_target->get_backbuffer_count();
+    m_queued_frames = 2;
+    m_backbuffer_count = m_target->get_backbuffer_count();
 
     m_fences.resize(m_queued_frames);
-    m_fences_in_use.resize(m_queued_frames, 0);
+    m_fences_in_use.resize(m_backbuffer_count, 0);
     m_image_acquired_semaphores.resize(m_queued_frames);
     m_render_complete_semaphores.resize(m_queued_frames);
 
@@ -79,12 +80,22 @@ void renderer::destroy() {
     m_render_complete_semaphores.clear();
 
     m_queued_frames = 0;
+    m_backbuffer_count = 0;
 }
 
 //-----------------------------------------------------------------------------
 optional_index renderer::begin_frame() {
     if (!active)
         return std::nullopt;
+
+    if (m_target->reload_request())
+        return std::nullopt;
+
+    auto const current_backbuffer_count = m_target->get_backbuffer_count();
+    if (current_backbuffer_count != m_backbuffer_count) {
+        m_backbuffer_count = current_backbuffer_count;
+        m_fences_in_use.assign(m_backbuffer_count, 0);
+    }
 
     std::array<VkFence, 1> const wait_fences = {m_fences[m_current_sync]};
 
@@ -116,6 +127,11 @@ optional_index renderer::begin_frame() {
                                                   0,
                                                   &m_current_frame);
     if (result.value == VK_ERROR_OUT_OF_DATE_KHR || result.value == VK_SUBOPTIMAL_KHR) {
+        m_target->request_reload();
+        return std::nullopt;
+    }
+
+    if (m_current_frame >= m_backbuffer_count) {
         m_target->request_reload();
         return std::nullopt;
     }

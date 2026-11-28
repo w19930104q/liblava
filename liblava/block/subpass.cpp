@@ -182,7 +182,7 @@ subpass_dependency::subpass_dependency() {
     m_dependency.dstStageMask = VK_PIPELINE_STAGE_BOTTOM_OF_PIPE_BIT;
     m_dependency.srcAccessMask = 0;
     m_dependency.dstAccessMask = 0;
-    m_dependency.dependencyFlags = 0;
+    m_dependency.dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT;
 }
 
 } // namespace lava

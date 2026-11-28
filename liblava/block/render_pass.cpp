@@ -110,19 +110,16 @@ void render_pass::process(VkCommandBuffer cmd_buf,
                           index frame) {
     begin(cmd_buf, frame);
 
-    ui32 count = 0;
-
-    for (auto& subpass : m_subpasses) {
-        if (count > 0)
+    for (ui32 i = 0; i < m_subpasses.size(); ++i) {
+        if (i > 0)
             m_device->call().vkCmdNextSubpass(cmd_buf,
                                               VK_SUBPASS_CONTENTS_INLINE);
 
+        auto& subpass = m_subpasses[i];
         if (!subpass->activated())
             continue;
 
         subpass->process(cmd_buf, m_area.get_size());
-
-        ++count;
     }
 
     end(cmd_buf);

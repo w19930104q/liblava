@@ -133,6 +133,12 @@ struct descriptor : entity {
         void destroy();
 
         /**
+         * @brief Reset the pool
+         * @return Reset was successful or failed
+         */
+        bool reset();
+
+        /**
          * @brief Get the descriptor pool
          * @return VkDescriptorPool    Vulkan descriptor pool
          */

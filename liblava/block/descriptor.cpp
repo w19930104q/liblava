@@ -58,6 +58,16 @@ void descriptor::pool::destroy() {
 }
 
 //-----------------------------------------------------------------------------
+bool descriptor::pool::reset() {
+    if (!m_vk_pool || !m_device)
+        return false;
+
+    return check(m_device->call().vkResetDescriptorPool(m_device->get(),
+                                                        m_vk_pool,
+                                                        0));
+}
+
+//-----------------------------------------------------------------------------
 bool descriptor::create(device::ptr dev) {
     m_device = dev;
 
@@ -143,11 +153,13 @@ VkDescriptorSets descriptor::allocate_sets(ui32 size,
                                            VkDescriptorPool pool) {
     VkDescriptorSets result(size);
 
+    std::vector<VkDescriptorSetLayout> layouts(size, m_layout);
+
     VkDescriptorSetAllocateInfo const alloc_info{
         .sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_ALLOCATE_INFO,
         .descriptorPool = pool,
         .descriptorSetCount = size,
-        .pSetLayouts = &m_layout,
+        .pSetLayouts = layouts.data(),
     };
 
     if (failed(m_device->call().vkAllocateDescriptorSets(m_device->get(),

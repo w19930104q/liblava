@@ -206,6 +206,21 @@ struct staging {
     }
 
     /**
+     * @brief Remove a texture from the staging todo list
+     * @param texture    Texture to remove
+     */
+    void remove(texture::s_ptr texture) {
+        lava::remove(m_todo, texture);
+    }
+
+    /**
+     * @brief Clear only the todo list without affecting already-staged textures
+     */
+    void clear_todo() {
+        m_todo.clear();
+    }
+
+    /**
      * @brief Stage textures
      * @param cmd_buf    Command buffer
      * @param frame      Frame index

@@ -224,8 +224,10 @@ bool staging::stage(VkCommandBuffer cmd_buf,
                     index frame) {
     if (!m_staged.empty() && m_staged.count(frame)
         && !m_staged.at(frame).empty()) {
-        for (auto& texture : m_staged.at(frame))
-            texture->destroy_upload_buffer();
+        for (auto& texture : m_staged.at(frame)) {
+            if (!contains(m_todo, texture))
+                texture->destroy_upload_buffer();
+        }
 
         m_staged.erase(frame);
     }
@@ -246,6 +248,10 @@ bool staging::stage(VkCommandBuffer cmd_buf,
         m_staged.emplace(frame, texture::s_list());
 
     for (auto& texture : stage_done) {
+        for (auto& [f, list] : m_staged)
+            if (f != frame)
+                remove(list, texture);
+
         if (!contains(m_staged.at(frame), texture))
             m_staged.at(frame).push_back(texture);
 

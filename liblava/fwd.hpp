@@ -90,6 +90,8 @@ struct mouse_button_event;
 struct mouse_active_event;
 struct input_callback;
 struct input;
+struct focus_event;
+
 struct gamepad;
 struct gamepad_manager;
 struct render_target;

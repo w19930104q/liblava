@@ -322,6 +322,25 @@ void window::handle_message() {
                                     {window->get_id(),
                                      {paths, paths + amt}});
                         });
+
+    glfwSetWindowFocusCallback(m_handle,
+                               [](GLFWwindow* handle, i32 focused) {
+                                   auto window = get_window(handle);
+                                   if (!window)
+                                       return;
+
+                                   if (!window->m_input)
+                                       return;
+
+                                   if (!focused) {
+                                       window->m_input->synthesize_focus_lost_releases(
+                                           window->get_id());
+                                   }
+
+                                   window->m_input->focus.add(
+                                       {window->get_id(),
+                                        focused != 0});
+                               });
 }
 
 //-----------------------------------------------------------------------------

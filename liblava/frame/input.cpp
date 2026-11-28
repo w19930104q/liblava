@@ -55,6 +55,14 @@ void input::handle_mouse_events() {
     });
 
     _handle_events<mouse_button_event>(mouse_button, [&](auto& event) {
+        auto const btn_idx = to_index(event.button);
+        if (btn_idx < 8) {
+            if (event.action == action::press)
+                m_mouse_button_pressed[btn_idx] = true;
+            else if (event.action == action::release)
+                m_mouse_button_pressed[btn_idx] = false;
+        }
+
         for (auto const& callback : m_callbacks)
             if (callback->on_mouse_button_event)
                 if (callback->on_mouse_button_event(event))
@@ -103,6 +111,28 @@ void input::handle_events() {
 
         return false;
     });
+
+    _handle_events<focus_event>(focus, [&](auto& event) {
+        for (auto const& callback : m_callbacks)
+            if (callback->on_focus_event)
+                if (callback->on_focus_event(event))
+                    return true;
+
+        return false;
+    });
+}
+
+//-----------------------------------------------------------------------------
+void input::synthesize_focus_lost_releases(id sender) {
+    for (auto i = 0u; i < 8; ++i) {
+        if (m_mouse_button_pressed[i]) {
+            m_mouse_button_pressed[i] = false;
+            mouse_button.add({sender,
+                              mouse_button(i),
+                              action::release,
+                              mod::none});
+        }
+    }
 }
 
 //-----------------------------------------------------------------------------

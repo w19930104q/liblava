@@ -496,6 +496,29 @@ struct mouse_active_event {
 };
 
 /**
+ * @brief Focus event
+ */
+struct focus_event {
+    /// Reference to focus event
+    using ref = focus_event const&;
+
+    /// Focus event function
+    using func = std::function<bool(ref)>;
+
+    /// List of focus event listeners
+    using listeners = std::map<id, func>;
+
+    /// List of focus events
+    using list = std::vector<focus_event>;
+
+    /// Sender id
+    id sender;
+
+    /// Focus gained state
+    bool focused = false;
+};
+
+/**
  * @brief Input callback
  */
 struct input_callback {
@@ -532,6 +555,9 @@ struct input_callback {
 
     /// Called on path drop event
     path_drop_event::func on_path_drop_event;
+
+    /// Called on focus event
+    focus_event::func on_focus_event;
 };
 
 /**
@@ -570,6 +596,9 @@ using input_mouse_active_events = input_events<mouse_active_event>;
 /// List of path drop events
 using input_path_drop_events = input_events<path_drop_event>;
 
+/// List of focus events
+using input_focus_events = input_events<focus_event>;
+
 /// Input ignore result
 constexpr bool const input_ignore = false;
 
@@ -600,6 +629,9 @@ struct input {
 
     /// List of path drop events
     input_path_drop_events path_drop;
+
+    /// List of focus events
+    input_focus_events focus;
 
     /**
      * @brief Handle events
@@ -638,6 +670,12 @@ struct input {
         m_current_position = position;
     }
 
+    /**
+     * @brief Synthesize release events for held buttons on focus loss
+     * @param sender    Sender id for synthetic events
+     */
+    void synthesize_focus_lost_releases(id sender);
+
 private:
     /**
      * @brief Handle mouse events
@@ -646,6 +684,9 @@ private:
 
     /// Current mouse position
     mouse_position m_current_position;
+
+    /// Pressed mouse button state (tracked per button)
+    bool m_mouse_button_pressed[8] = {};
 
     /// List of input callbacks
     input_callback::clist m_callbacks;
